@@ -1,0 +1,25 @@
+# Local PostgreSQL + pgvector for schema tests only.
+# This is not a production or Supabase deployment.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: zbrain-postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zbrain}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zbrain_local_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-zbrain}
+    ports:
+      - "${POSTGRES_PORT:-54333}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zbrain} -d ${POSTGRES_DB:-zbrain}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - zbrain_pg_data:/var/lib/postgresql/data
+
+volumes:
+  zbrain_pg_data:

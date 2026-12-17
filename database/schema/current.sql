@@ -1,0 +1,2 @@
+-- Generated after a successful local test run by tests/run_tests.ps1
+-- (pg_dump --schema-only --schema=public). Until then, apply ../migrations/ in order.

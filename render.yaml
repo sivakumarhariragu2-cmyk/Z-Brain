@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: zbrain-api
+    runtime: python
+    rootDir: backend
+    # Standard (2 GB RAM) is recommended when OCR_PROVIDER=local uses RapidOCR + PyTorch + TrOCR.
+    # Render Free (512 MB RAM) may run out of memory when loading microsoft/trocr-small-handwritten.
+    plan: standard
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_DB_HOST
+        sync: false
+      - key: SUPABASE_DB_PORT
+        value: "5432"
+      - key: SUPABASE_DB_NAME
+        value: postgres
+      - key: SUPABASE_DB_USER
+        sync: false
+      - key: SUPABASE_DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_BACKUP_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIMENSIONS
+        value: "1536"
+      - key: OCR_PROVIDER
+        value: local
+      - key: TROCR_MODEL_NAME
+        value: microsoft/trocr-small-handwritten
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CORS_ORIGIN_REGEX
+        sync: false
+      - key: APP_FRONTEND_URL
+        sync: false
