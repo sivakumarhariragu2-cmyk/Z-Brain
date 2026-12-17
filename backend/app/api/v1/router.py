@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.core.config import settings
 from app.api.v1 import (
     answers,
     auth,
@@ -23,7 +24,16 @@ api_router = APIRouter()
 
 @api_router.get("/health", tags=["system"])
 def health_check() -> dict:
-    return {"status": "ok", "service": "zbrain-api", "phase": 13}
+    return {
+        "status": "ok",
+        "service": "zbrain-api",
+        "phase": 13,
+        "cors": {
+            "allowed_origins": settings.cors_origin_list,
+            "regex_configured": bool(settings.CORS_ORIGIN_REGEX.strip()),
+            "regex_compiled": settings.cors_regex_valid,
+        },
+    }
 
 
 api_router.include_router(auth.router)

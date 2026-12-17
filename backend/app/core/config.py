@@ -6,6 +6,18 @@ _BACKEND_ENV = Path(__file__).resolve().parents[2] / ".env"
 _DATABASE_ENV = Path(__file__).resolve().parents[3] / "database" / ".env"
 
 
+def _normalize_origin(raw: str) -> str:
+    cleaned = raw.strip().strip("\"'").rstrip("/")
+    if not cleaned or cleaned == "*":
+        return ""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(cleaned)
+    if parts.scheme and parts.netloc:
+        return f"{parts.scheme.lower()}://{parts.netloc.lower()}"
+    return cleaned
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=[str(_DATABASE_ENV), str(_BACKEND_ENV)],
@@ -47,15 +59,43 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        origins = [
-            o.strip().rstrip("/")
-            for o in self.CORS_ORIGINS.split(",")
-            if o.strip()
-        ]
-        frontend_url = self.APP_FRONTEND_URL.strip().rstrip("/")
+        import re
+
+        origins: List[str] = []
+        for raw in re.split(r"[,;\s]+", self.CORS_ORIGINS):
+            norm = _normalize_origin(raw)
+            if norm and norm not in origins:
+                origins.append(norm)
+        frontend_url = _normalize_origin(self.APP_FRONTEND_URL)
         if frontend_url and frontend_url not in origins:
             origins.append(frontend_url)
         return origins
+
+    @property
+    def cors_origin_regex_value(self) -> str | None:
+        import re
+
+        cleaned = self.CORS_ORIGIN_REGEX.strip().strip("\"'")
+        if not cleaned:
+            return None
+        try:
+            re.compile(cleaned)
+            return cleaned
+        except re.error:
+            return None
+
+    @property
+    def cors_regex_valid(self) -> bool:
+        import re
+
+        cleaned = self.CORS_ORIGIN_REGEX.strip().strip("\"'")
+        if not cleaned:
+            return True
+        try:
+            re.compile(cleaned)
+            return True
+        except re.error:
+            return False
 
     @property
     def sqlalchemy_database_url(self) -> str:
